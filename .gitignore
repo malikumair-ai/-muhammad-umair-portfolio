@@ -50,3 +50,5 @@ docs/screenshots/*
 !docs/screenshots/.gitkeep
 docs/lighthouse/*
 !docs/lighthouse/.gitkeep
+
+.vercel
