@@ -1,0 +1,99 @@
+---
+title: "Entrepreneurship AI Assistant"
+slug: "entrepreneurship-ai"
+tagline: "A retrieval-augmented assistant that answers from five business books and shows the book and page behind each passage."
+problem: "Build a grounded multi-agent assistant over a private book collection, with local embeddings, source references and a clear refusal path when the answer is not in the material."
+role: "Retrieval, agent design and CLI implementation"
+timeframe: "2026"
+status: "source"
+category: "generative-ai"
+tech:
+  - "Python"
+  - "LangChain"
+  - "ChromaDB"
+  - "HuggingFace embeddings"
+  - "Groq"
+  - "PyPDF"
+metrics:
+  - label: "Source books"
+    value: "5"
+    note: "Entrepreneurship titles"
+  - label: "Embeddings"
+    value: "~2,900"
+    note: "Built locally"
+  - label: "Agents"
+    value: "6"
+    note: "Specialised roles"
+  - label: "Chunking"
+    value: "1,000"
+    note: "200-character overlap"
+links:
+  code: "https://github.com/malikumair-ai/Genrative_AI-Projects/tree/main/enterpreneurship_ai"
+featured: false
+order: 5
+---
+
+## The problem
+
+A general model can talk about entrepreneurship without using the books on your shelf. This project makes the source material the boundary: answers should come from retrieved passages, and the assistant should say when it cannot find an answer.
+
+The collection covers five books: *Zero to One*, *The Lean Startup*, *Rich Dad Poor Dad*, *The E-Myth Revisited* and *Blue Ocean Strategy*. The book PDFs are not committed because they are copyrighted.
+
+## How the system works
+
+<ArchitectureDiagram
+  label="Entrepreneurship RAG pipeline"
+  steps={[
+    { title: "Ingest", detail: "PDFs to chunks" },
+    { title: "Embed", detail: "MiniLM 384d" },
+    { title: "Retrieve", detail: "Chroma and page metadata" },
+    { title: "Answer", detail: "Agent and Groq" }
+  ]}
+  caption="The vector store is local. Retrieval returns passages with the book name and PDF page so the answer can cite its source."
+/>
+
+1. `ingest.py` extracts text from the PDFs and splits it into 1,000-character chunks with 200 characters of overlap.
+2. Each chunk is embedded with `sentence-transformers/all-MiniLM-L6-v2` and stored in a local ChromaDB collection.
+3. Metadata keeps the book name and page number with every chunk.
+4. At question time, `rag_retriever.py` returns the most relevant passages to the selected agent.
+5. The agent combines its role prompt with those passages and sends the request to a Groq-hosted model.
+
+The retrieval layer removes copyright pages and links, skips front and back matter for summary questions, and detects when a user names a specific book or author.
+
+## The six agents
+
+- **Interactive Learning:** explains a concept with analogies and a check question.
+- **Intelligent Book Search:** answers only from retrieved passages and lists book and page references; says "Not found" otherwise.
+- **Cross-Book Comparison:** compares what different authors say and when each view applies.
+- **Practical Business Insights:** tests an idea against the books' frameworks.
+- **Personalized Learning:** produces summaries, revision notes, MCQs and exercises with sources.
+- **AI-Powered Guidance:** turns an idea into an MVP plan, a 30/60/90-day roadmap, metrics and risks.
+
+The CLI supports a manual mode and an auto mode where a router selects one to three agents for the question. It also supports English, Urdu and Roman Urdu replies.
+
+## What makes it grounded
+
+- The search agent is instructed to answer only from retrieved passages.
+- Every retrieved chunk carries a book and page.
+- The search agent lists the sources it used.
+- The ingestion step can rebuild the collection from scratch, so the index is reproducible.
+- The assistant has a refusal path instead of forcing an answer from unrelated text.
+
+That is the important difference between a book chatbot and a retrieval system: the source boundary is explicit.
+
+## Limitations
+
+- There is no retrieval benchmark. `test_agents.py` is a manual review harness with sample queries, not an evaluation suite.
+- The embedding model is English-only. Translated editions will retrieve poorly, which the README states clearly.
+- PDF extraction quality varies by book. A bad text layer will produce bad chunks.
+- The interface is a terminal CLI. There is no deployed web app.
+- The vector store and book PDFs are local and not committed, so the repository documents the setup rather than shipping a runnable index.
+- The router and the agents are prompt-driven. There is no automated check that every sentence is supported by a cited page.
+
+## What I would change next
+
+1. Build a retrieval evaluation set with known questions and expected book/page passages.
+2. Measure recall at k and answer faithfulness before adding more agents.
+3. Add a citation checker that rejects a response when the cited page is not in the retrieved set.
+4. Add a small web interface with source cards.
+5. Test a multilingual embedding model if Urdu retrieval becomes a requirement.

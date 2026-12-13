@@ -1,0 +1,160 @@
+---
+title: "Heart Disease Risk Intelligence"
+slug: "heart-disease"
+tagline: "A clinical-style risk workflow that predicts disease, finds hidden risk combinations and explains what moved the prediction."
+problem: "Go beyond a single accuracy score: compare seven classifiers, validate a risk-stratification engine and explain the factors behind a heart-disease prediction."
+role: "Data audit, modeling, evaluation and risk logic"
+timeframe: "2026"
+status: "source"
+category: "machine-learning"
+tech:
+  - "Python"
+  - "pandas"
+  - "scikit-learn"
+  - "Matplotlib"
+  - "Seaborn"
+  - "Jupyter"
+metrics:
+  - label: "Hold-out accuracy"
+    value: "97.5%"
+    note: "200 patients"
+  - label: "Hold-out F1"
+    value: "97.5%"
+    note: "200 patients"
+  - label: "Hold-out ROC-AUC"
+    value: "0.993"
+    note: "200 patients"
+  - label: "CV accuracy"
+    value: "0.953"
+    note: "Gradient boosting"
+links:
+  code: "https://github.com/malikumair-ai/Machine-Learning-Projects/tree/main/Heart_Disease_Prediction_and_Risk_Intelligence_System"
+featured: false
+order: 3
+screenshots:
+  - src: "/images/heart-disease/risk-factors.png"
+    alt: "Bar charts showing heart disease rate by physical activity, smoking and family history."
+    caption: "Disease rate by lifestyle and family-history factors. Physical activity has the largest single-factor gap."
+    width: 1632
+    height: 891
+  - src: "/images/heart-disease/model-comparison.png"
+    alt: "Chart comparing seven machine-learning models on cross-validation accuracy, recall and ROC-AUC."
+    caption: "Seven-model comparison with 5-fold stratified cross-validation on the training data."
+    width: 972
+    height: 510
+  - src: "/images/heart-disease/confusion-roc.png"
+    alt: "Confusion matrix and ROC curve for the selected heart disease model."
+    caption: "Hold-out confusion matrix and ROC curve. The test set was used once, after model selection."
+    width: 1103
+    height: 488
+  - src: "/images/heart-disease/feature-importance.png"
+    alt: "Permutation feature importance chart for the heart disease model."
+    caption: "Permutation importance. Glucose, activity, age, smoking and family history lead the model."
+    width: 862
+    height: 554
+---
+
+## The problem
+
+Most heart-disease notebooks stop at a classifier and an accuracy score. This project asked a harder question: can the model support a risk conversation, not just a label?
+
+The workflow predicts disease, groups patients into risk levels and returns reasons and recommendations. It is an educational decision-support prototype, not a medical device.
+
+## The data
+
+- 1,000 patients and 14 columns
+- Balanced target: 50.1% disease, 49.9% no disease
+- Features include age, gender, glucose, cholesterol, blood pressure, BMI, heart rate, smoking, alcohol, activity and family history
+- Source: the public Kaggle heart-disease dataset used by the project
+
+The dataset is clean and appears synthetic. That makes the high scores plausible for this dataset, but it also means the results should not be read as clinical performance on real patients.
+
+## Method
+
+1. Audit the data and remove the patient identifier.
+2. Explore single factors and combinations that single-factor charts miss.
+3. Build a leak-free scikit-learn pipeline with encoding and scaling inside the pipeline.
+4. Compare seven classifiers with 5-fold stratified cross-validation.
+5. Tune the best model, then evaluate once on a 200-patient hold-out set.
+6. Add permutation importance and a four-level risk engine.
+
+Encoding order was set explicitly: physical activity is `Low < Medium < High`, not alphabetical. That matters because the feature is ordinal.
+
+<ArchitectureDiagram
+  label="Heart disease workflow"
+  steps={[
+    { title: "Audit", detail: "Quality and target" },
+    { title: "Explore", detail: "Single and combined risk" },
+    { title: "Model", detail: "Leak-free pipeline, 7 models" },
+    { title: "Explain", detail: "Importance and risk bands" }
+  ]}
+  caption="Model selection happens inside cross-validation. The hold-out set is reserved for the final report."
+/>
+
+## Results
+
+<ResultsTable
+  caption="5-fold stratified cross-validation on the training set."
+  columns={["Model", "Accuracy", "Recall", "ROC-AUC"]}
+  rows={[
+    ["Gradient Boosting", "0.953", "0.948", "0.990"],
+    ["HistGradient Boosting", "0.930", "0.935", "0.983"],
+    ["Random Forest", "0.913", "0.930", "0.976"],
+    ["SVM (RBF)", "0.860", "0.888", "0.945"],
+    ["Logistic Regression", "0.838", "0.841", "0.921"],
+    ["Decision Tree", "0.808", "0.786", "0.862"],
+    ["KNN (k=7)", "0.781", "0.706", "0.842"]
+  ]}
+/>
+
+On the held-out 200 patients, Gradient Boosting reached 97.5% accuracy, 97.0% precision, 98.0% recall, 97.5% F1 and 0.993 ROC-AUC.
+
+The biggest jump came from fixing the workflow, not from adding a more complex model. The first version used KNN and reached about 77% accuracy. A leak-free pipeline and boosting models lifted that by roughly 20 percentage points.
+
+## What the model found
+
+- Physical activity had the strongest lifestyle signal: disease rate fell from about 75% in the low-activity group to about 33% in the high-activity group.
+- Smoking and family history each raised disease rate by about 28 percentage points, and the risk compounded when both were present.
+- The top model drivers were glucose, physical activity, age, smoking and family history. Heart rate and gender added little.
+- Even non-smokers without family history could be diseased. Those patients were about 10 years older and had clearly higher glucose.
+
+<ScreenshotFigure screenshot={{ src: "/images/heart-disease/risk-factors.png", alt: "Charts of heart disease rate by physical activity, smoking and family history.", caption: "Single-factor and combined risk views. The combination view is the part a single bar chart would miss.", width: 1632, height: 891 }} />
+
+<ScreenshotFigure screenshot={{ src: "/images/heart-disease/model-comparison.png", alt: "Model comparison chart for seven heart disease classifiers.", caption: "Gradient Boosting led the cross-validation comparison on accuracy, recall and ROC-AUC.", width: 972, height: 510 }} />
+
+<ScreenshotFigure screenshot={{ src: "/images/heart-disease/confusion-roc.png", alt: "Confusion matrix and ROC curve for the heart disease model.", caption: "The hold-out confusion matrix and ROC curve are reported after the model was selected.", width: 1103, height: 488 }} />
+
+<ScreenshotFigure screenshot={{ src: "/images/heart-disease/feature-importance.png", alt: "Permutation feature importance chart for the heart disease model.", caption: "Permutation importance gives a model-agnostic view of which features matter.", width: 862, height: 554 }} />
+
+## Risk engine
+
+The predicted probability maps to four bands:
+
+<ResultsTable
+  caption="Probability bands used by the risk engine."
+  columns={["Probability", "Level"]}
+  rows={[
+    ["Below 25%", "Low"],
+    ["25% to 50%", "Moderate"],
+    ["50% to 75%", "High"],
+    ["75% and above", "Critical"]
+  ]}
+/>
+
+The bands were checked with out-of-fold predictions. The observed disease rate rose at every level: 0.4%, 14%, 82% and 100%. That check is important. A risk label that never gets riskier is just a colour.
+
+## What makes the result credible
+
+- Scaling and encoding live inside the pipeline, fitted on training folds only.
+- The patient identifier was removed so the model could not learn row order.
+- Model selection used cross-validation, not the test set.
+- The risk engine was checked against observed outcomes.
+- The limitations are documented on the project README.
+
+## Limitations
+
+- The dataset is small and clean. Real clinical data would be noisier and performance would be lower.
+- There is no external validation set.
+- The probabilities are not calibrated for clinical use.
+- The recommendations are rule-based text, not clinical advice.
+- This is a portfolio project. It must not replace a qualified clinician.

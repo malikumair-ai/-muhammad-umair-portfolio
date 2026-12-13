@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" fill="#0F1B2D"/>
+  <rect x="8.5" y="8.5" width="47" height="47" fill="none" stroke="#5B8CFF" stroke-width="1.5"/>
+  <text x="32" y="39" text-anchor="middle" fill="#E6ECF5" font-family="Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="0.5">MU</text>
+</svg>

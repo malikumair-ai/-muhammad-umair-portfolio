@@ -1,0 +1,123 @@
+{
+  "source_rows": 32581,
+  "rows_after_duplicates": 32416,
+  "rows_final": 31522,
+  "defaults": 6807,
+  "default_rate": 0.21594441977031914,
+  "cv": {
+    "logistic": {
+      "roc_auc": 0.8705112830525306,
+      "accuracy": 0.8115949542892269,
+      "precision": 0.5448226008889892,
+      "recall": 0.7781450872359963,
+      "f1": 0.6408013995933108
+    },
+    "xgboost": {
+      "roc_auc": 0.9476311724997842,
+      "accuracy": 0.9170002844687157,
+      "precision": 0.8117019027027045,
+      "recall": 0.8020202020202021,
+      "f1": 0.8066463927918661
+    }
+  },
+  "test_uncalibrated_default": {
+    "threshold": 0.5,
+    "accuracy": 0.9194290245836637,
+    "precision": 0.8112244897959183,
+    "recall": 0.8171806167400881,
+    "f1": 0.8141916605705926,
+    "confusion_matrix": [
+      [
+        4684,
+        259
+      ],
+      [
+        249,
+        1113
+      ]
+    ],
+    "roc_auc": 0.9515844801069936,
+    "brier": 0.06341655945783711
+  },
+  "best_threshold": 0.6973946521518106,
+  "bug_fixed": "2 * (precision * recall) / (precision + recall); threshold computed from calibrated deployed model",
+  "threshold_selection": "5-fold out-of-fold predictions on the training split; hold-out test used once",
+  "oof_threshold": 0.6662157208661206,
+  "oof_best_f1": 0.8313953483457382,
+  "test_at_oof_threshold": {
+    "threshold": 0.6662157208661206,
+    "accuracy": 0.937827121332276,
+    "precision": 0.9610266159695817,
+    "recall": 0.7422907488986784,
+    "f1": 0.8376139188069595,
+    "confusion_matrix": [
+      [
+        4902,
+        41
+      ],
+      [
+        351,
+        1011
+      ]
+    ],
+    "roc_auc": 0.9524875801464151,
+    "brier": 0.05270976857260787
+  },
+  "test_at_default_threshold": {
+    "threshold": 0.5,
+    "accuracy": 0.9344964314036479,
+    "precision": 0.915863277826468,
+    "recall": 0.7672540381791483,
+    "f1": 0.8349980023971234,
+    "confusion_matrix": [
+      [
+        4847,
+        96
+      ],
+      [
+        317,
+        1045
+      ]
+    ],
+    "roc_auc": 0.9524875801464151,
+    "brier": 0.05270976857260787
+  },
+  "test_optimal_threshold_for_reference": {
+    "threshold": 0.6973946521518106,
+    "accuracy": 0.9389373513084853,
+    "precision": 0.9701636188642926,
+    "recall": 0.7400881057268722,
+    "f1": 0.8396501457725948,
+    "confusion_matrix": [
+      [
+        4912,
+        31
+      ],
+      [
+        354,
+        1008
+      ]
+    ],
+    "roc_auc": 0.9524875801464151,
+    "brier": 0.05270976857260787
+  },
+  "test_calibrated_default": {
+    "threshold": 0.5,
+    "accuracy": 0.9344964314036479,
+    "precision": 0.915863277826468,
+    "recall": 0.7672540381791483,
+    "f1": 0.8349980023971234,
+    "confusion_matrix": [
+      [
+        4847,
+        96
+      ],
+      [
+        317,
+        1045
+      ]
+    ],
+    "roc_auc": 0.9524875801464151,
+    "brier": 0.05270976857260787
+  }
+}

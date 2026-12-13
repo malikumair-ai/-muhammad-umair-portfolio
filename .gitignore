@@ -48,3 +48,5 @@ next-env.d.ts
 # docs artifacts
 docs/screenshots/*
 !docs/screenshots/.gitkeep
+docs/lighthouse/*
+!docs/lighthouse/.gitkeep

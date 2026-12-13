@@ -1,0 +1,93 @@
+---
+title: "Multi-Agent Research System"
+slug: "multi-agent-research"
+tagline: "A LangChain pipeline where one agent searches, one reads, one writes and one criticises the report."
+problem: "Build a research workflow that separates search, reading, writing and critique so the final report is based on retrieved material and gets an explicit review."
+role: "Agent design and pipeline implementation"
+timeframe: "2026"
+status: "source"
+category: "generative-ai"
+tech:
+  - "Python"
+  - "LangChain"
+  - "OpenAI API"
+  - "Tavily"
+  - "BeautifulSoup"
+  - "Streamlit"
+metrics:
+  - label: "Stages"
+    value: "4"
+    note: "Search, read, write, critique"
+  - label: "Search results"
+    value: "5"
+    note: "Per Tavily query"
+  - label: "Scrape limit"
+    value: "3,000"
+    note: "Characters per page"
+  - label: "Benchmark"
+    value: "None"
+    note: "No published evaluation"
+links:
+  code: "https://github.com/malikumair-ai/Genrative_AI-Projects/tree/main/Multi-agent-research-system"
+featured: true
+order: 4
+---
+
+## The problem
+
+A single prompt that says "research this topic" hides the actual work: finding sources, choosing one, reading it, drafting a report and checking the draft. This project breaks that work into four stages so each step has a narrower job.
+
+The result is a small research pipeline, not an autonomous researcher. It produces a structured draft and a critique, and it keeps the intermediate search and scraped content so the output can be inspected.
+
+## The pipeline
+
+<ArchitectureDiagram
+  label="Multi-agent research pipeline"
+  steps={[
+    { title: "Search", detail: "Tavily, 5 results" },
+    { title: "Read", detail: "Scrape one source" },
+    { title: "Write", detail: "Structured report" },
+    { title: "Critique", detail: "Score and gaps" }
+  ]}
+  caption="Each stage passes its output into the next. The critic reviews the writer's draft but does not rewrite it automatically."
+/>
+
+1. **Search agent.** Uses a Tavily tool to return five results with title, URL and a short snippet for a user-supplied topic.
+2. **Reader agent.** Picks a relevant URL from the search output and scrapes up to 3,000 characters with requests and BeautifulSoup.
+3. **Writer chain.** Receives the search results and scraped content, then produces a report with an introduction, key findings, a conclusion and a source list.
+4. **Critic chain.** Returns a score out of 10, strengths, areas to improve and a one-line verdict.
+
+The model is `gpt-4o-mini` at temperature 0. The agents are built with LangChain's agent constructor and the writer and critic are prompt chains.
+
+## Why the separation helps
+
+The search agent cannot write the report. The writer cannot browse. The critic cannot quietly rewrite the draft. That constraint makes each output easier to inspect and makes failure easier to locate.
+
+If the report is weak, the reason is visible: the search may have returned poor sources, the reader may have scraped the wrong page, or the writer may have ignored the material. One agent doing all four jobs would hide that distinction.
+
+The critic also gives the project a review step. It is not a replacement for human review, but it makes the model state what it thinks is missing instead of treating the first draft as final.
+
+## What is implemented
+
+- A single `run_research_pipeline(topic)` function that returns the search output, scraped content, report and feedback.
+- A Streamlit entry point in `app.py` and a command-line entry point in `pipeline.py`.
+- A Tavily wrapper and a BeautifulSoup scraper with a request timeout and basic error handling.
+- Prompts that ask for structure instead of a generic block of text.
+- No API keys or secrets in the repository.
+
+## Limitations
+
+- There is no benchmark, evaluation set or human rating log in the repository. The metrics on this page are implementation facts, not performance claims.
+- The reader scrapes one URL. A multi-source comparison would need a retrieval step and source tracking.
+- Scraping is brittle. Some sites block requests or return navigation text that the cleaner cannot remove.
+- The critic's score is not calibrated. It is a prompt output, not a measured quality signal.
+- The pipeline has no durable state, retry policy or cost accounting.
+- A generated source list can still contain a URL the writer did not actually use. Citation checking would need to be a separate step.
+
+## What I would change next
+
+1. Store the search results and scraped text with the final report so every claim can be traced.
+2. Add a citation checker that verifies each URL in the source list against the retrieved set.
+3. Run the same topic through two search providers and compare the reports.
+4. Add a small evaluation set with a human rubric for factual coverage, source quality and structure.
+5. Add retries and a cost estimate for each run before calling it production-ready.

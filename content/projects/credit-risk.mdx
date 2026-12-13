@@ -1,0 +1,150 @@
+---
+title: "Credit Risk Assessment"
+slug: "credit-risk"
+tagline: "A default classifier, a corrected evaluation and SHAP explanations that show which signals drive a decision."
+problem: "Predict credit-card default risk, compare a linear baseline with XGBoost and explain the model's behaviour without hiding a broken evaluation behind a good-looking score."
+role: "Data audit, modeling, evaluation and explainability"
+timeframe: "2026"
+status: "source"
+category: "machine-learning"
+tech:
+  - "Python"
+  - "pandas"
+  - "scikit-learn"
+  - "XGBoost"
+  - "SHAP"
+  - "FastAPI"
+  - "Matplotlib"
+metrics:
+  - label: "Test ROC-AUC"
+    value: "0.953"
+    note: "Corrected rerun"
+  - label: "Test precision"
+    value: "0.961"
+    note: "At OOF threshold"
+  - label: "Test recall"
+    value: "0.742"
+    note: "At OOF threshold"
+  - label: "Test F1"
+    value: "0.838"
+    note: "At OOF threshold"
+links:
+  code: "https://github.com/malikumair-ai/Machine-Learning-Projects/tree/main/Credit-Risk-Assesment-using-SHAP"
+featured: true
+order: 2
+screenshots:
+  - src: "/images/credit-risk/app.png"
+    alt: "Credit risk web interface with applicant fields and a prediction result."
+    caption: "The local app used for the corrected rerun. The API returns a default probability and a risk band."
+    width: 1280
+    height: 1541
+  - src: "/images/credit-risk/shap-summary.png"
+    alt: "SHAP summary plot showing feature effects on the credit default model."
+    caption: "SHAP summary for the XGBoost model. The plot shows direction and magnitude across applicants."
+    width: 1440
+    height: 1115
+  - src: "/images/credit-risk/shap-waterfall.png"
+    alt: "SHAP waterfall plot explaining one credit default prediction."
+    caption: "A single-applicant waterfall. It is an explanation from the notebook, not a per-request API feature."
+    width: 1494
+    height: 1151
+---
+
+## The problem
+
+Credit default models are judged by more than accuracy. A lender needs to know how many defaults are caught, how many good applicants are rejected and why an individual prediction moved the way it did.
+
+This project compares a logistic regression baseline with XGBoost on a credit-card default dataset. The original notebook reported a strong result, but a closer read found two evaluation problems that made the headline number untrustworthy.
+
+## The data
+
+- Original rows: 32,581
+- Rows after duplicate removal: 32,416
+- Final rows after cleaning: 31,522
+- Defaults: 6,807
+- Default rate: 21.59%
+
+The target is imbalanced enough that accuracy alone is a poor guide. Precision, recall, F1, ROC-AUC and a Brier score are all more useful here.
+
+## The bug I found
+
+The original evaluation had three linked problems:
+
+1. The F1 calculation used subtraction where it needed multiplication.
+2. The threshold was selected on the test set.
+3. The threshold came from the untuned model while a calibrated, tuned model was the one being deployed.
+
+Together, those choices made the reported performance look better than the model actually was and made the threshold hard to defend.
+
+<Callout title="What changed in the rerun" tone="warning">
+I corrected the F1 formula, selected the threshold from five-fold out-of-fold training predictions and evaluated the calibrated XGBoost model once on the held-out test set. The public repository notebook still contains the original evaluation. This case study reports the corrected rerun and does not claim the external repository has been updated.
+</Callout>
+
+## Corrected evaluation
+
+Cross-validation on the training data:
+
+<ResultsTable
+  caption="Five-fold cross-validation on the training data."
+  columns={["Model", "ROC-AUC", "Accuracy", "Precision", "Recall", "F1"]}
+  rows={[
+    ["XGBoost", "0.9476", "0.9170", "0.8117", "0.8020", "0.8066"],
+    ["Logistic regression", "0.8705", "0.8116", "0.5448", "0.7781", "0.6408"]
+  ]}
+/>
+
+The XGBoost model was calibrated, then the threshold was chosen from the out-of-fold predictions at `0.6662`. On the test set:
+
+<ResultsTable
+  caption="Corrected test-set metrics at the out-of-fold threshold and at the default 0.5 cutoff."
+  columns={["Metric", "OOF threshold 0.6662", "Default 0.5"]}
+  rows={[
+    ["Accuracy", "0.9378", "0.9345"],
+    ["Precision", "0.9610", "0.9159"],
+    ["Recall", "0.7423", "0.7673"],
+    ["F1", "0.8376", "0.8350"],
+    ["ROC-AUC", "0.9525", "0.9525"],
+    ["Brier score", "0.0527", "0.0527"]
+  ]}
+/>
+
+At the OOF threshold the confusion matrix was `[[4902, 41], [351, 1011]]`. The model rejects far more good applicants than it misses defaults, which is the trade-off the threshold is making. That is a business decision, not only a modeling decision.
+
+<ArchitectureDiagram
+  label="Credit risk evaluation path"
+  steps={[
+    { title: "Audit", detail: "Duplicates and target" },
+    { title: "Preprocess", detail: "Pipeline and split" },
+    { title: "Model", detail: "XGBoost and calibration" },
+    { title: "Evaluate", detail: "OOF threshold, test once" }
+  ]}
+  caption="The threshold is chosen before the test set is touched. The test set is used only for the final report."
+/>
+
+## What SHAP adds
+
+The model's ranking matters, but a risk analyst also needs the reason. I used SHAP to inspect global feature effects and one local prediction.
+
+<ScreenshotFigure screenshot={{ src: "/images/credit-risk/shap-summary.png", alt: "SHAP summary plot with features ranked by impact on credit default predictions.", caption: "Global SHAP summary. Features are ordered by their effect on the model output.", width: 1440, height: 1115 }} />
+
+<ScreenshotFigure screenshot={{ src: "/images/credit-risk/shap-waterfall.png", alt: "SHAP waterfall plot for a single credit default prediction.", caption: "A local explanation. The waterfall shows which features pushed one applicant's prediction up or down.", width: 1494, height: 1151 }} />
+
+The served app returns a probability and a risk band. It does not compute SHAP values per request. That distinction is deliberate: the notebook analysis is an explanation of the model, not a claim that every API response includes a full local explanation.
+
+<ScreenshotFigure screenshot={{ src: "/images/credit-risk/app.png", alt: "Credit risk form with applicant details and a prediction result.", caption: "The local interface used to check the corrected model and threshold.", width: 1280, height: 1541 }} />
+
+## Limitations
+
+- The threshold is selected for the training distribution. A real lending portfolio would need cost-sensitive tuning and monitoring.
+- There is no external validation set, so the test result should not be read as a guarantee of out-of-sample performance.
+- Calibration was improved, but a calibration curve and a decision-curve analysis would make the trade-off easier to defend.
+- The public notebook and the corrected rerun are not the same artifact. A future pass should push the corrected evaluation into the repository and add a reproducible script.
+- The app is a local demonstration, not a production credit decision system.
+
+## What I would change next
+
+1. Add a calibration plot, a precision-recall curve and a cost matrix to the evaluation notebook.
+2. Make the threshold a documented configuration value instead of a hard-coded number.
+3. Add tests for the F1 calculation, threshold selection and the prediction contract.
+4. Move the corrected pipeline and evaluation into the public repository so the case study and the code agree.
+5. If SHAP is needed at serving time, add it as an explicit, rate-limited endpoint rather than pretending it is already there.

@@ -1,0 +1,114 @@
+---
+title: "Pulse"
+slug: "pulse"
+tagline: "A mental-health score app that turns a notebook regression model into a usable web service."
+problem: "Estimate a student mental-health score from social media habits, study patterns, lifestyle signals and perceived stress, then return a clear result through a deployed API."
+role: "Modeling, API and frontend"
+timeframe: "2026"
+status: "live"
+category: "machine-learning"
+tech:
+  - "Python"
+  - "pandas"
+  - "scikit-learn"
+  - "FastAPI"
+  - "Pydantic"
+  - "Joblib"
+  - "HTML/CSS/JS"
+  - "Render"
+metrics:
+  - label: "Random forest R²"
+    value: "0.878"
+    note: "Held-out test split"
+  - label: "Mean absolute error"
+    value: "0.347"
+    note: "On a 0 to 10 score"
+  - label: "Linear baseline R²"
+    value: "0.740"
+    note: "Same split"
+  - label: "Tuned forest R²"
+    value: "0.865"
+    note: "Tuning did not beat the first forest"
+links:
+  live: "https://mental-health-score-recomendation-system-mgcn.onrender.com/"
+  code: "https://github.com/malikumair-ai/Machine-Learning-Projects/tree/main/Mental%20Health%20Score"
+featured: true
+order: 1
+screenshots:
+  - src: "/images/pulse/app.png"
+    alt: "Pulse input form with student profile, academic, social media and lifestyle fields."
+    caption: "The live input form. It validates fields in the browser before calling the API."
+    width: 1280
+    height: 3979
+  - src: "/images/pulse/result.png"
+    alt: "Pulse result view showing a mental-health score of 5.89 and a moderate risk band."
+    caption: "A real result from the deployed app: score 5.89, moderate band, plus recommendations."
+    width: 1280
+    height: 3979
+---
+
+## The problem
+
+A model can produce a number without producing a usable product. Pulse was built to close that gap: take a tabular mental-health score dataset, train a regression model, expose it through a typed API and give a person a form they can actually complete.
+
+The dataset has 5,000 records and 13 columns. The target is `Mental_Health_Score`. Inputs cover age, gender, country, academic level, social platform, purpose of use, daily usage, unlocks, study hours, activity, sleep and stress level.
+
+This is an educational project. It is not a clinical assessment, a diagnosis or a medical device.
+
+## What I built
+
+The app has three parts:
+
+- A responsive HTML, CSS and JavaScript form with field-level validation.
+- A FastAPI service with a Pydantic request schema and a `/predict` endpoint.
+- A scikit-learn pipeline loaded from `Mental_Health_Model.pkl` at service start.
+
+The serving path maps unknown countries into `Other` so the inference inputs match the training workflow. The API returns a rounded score from 0 to 10, and the frontend renders it as a score, a signal band and a short recommendation.
+
+<ArchitectureDiagram
+  label="Pulse prediction path"
+  steps={[
+    { title: "Form", detail: "Validated inputs" },
+    { title: "FastAPI", detail: "Pydantic schema" },
+    { title: "Pipeline", detail: "Encoding and model" },
+    { title: "Result", detail: "Score and band" }
+  ]}
+  caption="The browser sends one JSON request. The API validates it, prepares the features and runs the saved pipeline."
+/>
+
+## Model and evaluation
+
+I compared a linear regression baseline with a random forest regressor on a 70/30 train-test split using `random_state=42`. The model with the best held-out result was exported and used by the API.
+
+<MetricBars
+  title="R² on the held-out test split"
+  bars={[
+    { label: "Random forest", value: 0.878, display: "0.878" },
+    { label: "Tuned random forest", value: 0.865, display: "0.865", tone: "muted" },
+    { label: "Linear regression", value: 0.740, display: "0.740", tone: "muted" }
+  ]}
+/>
+
+The first forest had an R² of 0.878 and an MAE of 0.347. The tuned forest scored 0.865 in this run, so I kept the tuned result visible rather than hiding it. Tuning did not improve the held-out score here, and that is worth knowing before treating the model as finished.
+
+<Callout title="A note on the live app's metric panel">
+The deployed page shows a shorter metrics panel with rounded values: 0.89, 0.33, 0.44 and 0.86. Those values do not exactly match the notebook evaluation. This case study uses the notebook values because they can be traced to the saved workflow. A future pass should make the UI read from the same source as the evaluation report so the two cannot drift.
+</Callout>
+
+## Deployment
+
+The API runs on Render and the static frontend sends a `POST /predict` request. The interface includes a reduced-motion path and responsive layout, and the API documentation is available through FastAPI's `/docs` route.
+
+<ScreenshotFigure screenshot={{ src: "/images/pulse/app.png", alt: "Pulse input form with fields for age, gender, country, academic level, social platform, usage and lifestyle.", caption: "The form covers profile, academic, digital habit and lifestyle inputs without hiding the model's assumptions.", width: 1280, height: 3979 }} />
+
+<ScreenshotFigure screenshot={{ src: "/images/pulse/result.png", alt: "Pulse result screen showing a 5.89 score, a moderate risk band and recommendations.", caption: "The result view returns the score and a plain-language band. It also repeats the responsible-use warning.", width: 1280, height: 3979 }} />
+
+## Limitations and next changes
+
+- The dataset is observational. A correlation between usage and score does not prove that one causes the other.
+- The API currently allows permissive CORS and the frontend hard-codes the API URL. Both should be environment-specific in production.
+- There are no automated tests for request validation, country grouping, model loading or the result contract.
+- The model is a point estimate. A prediction interval or a calibrated uncertainty view would be more honest than a single score.
+- The live metric panel should be generated from the same evaluation output as this page.
+
+The responsible-use boundary stays explicit: the score is a learned pattern, not a diagnosis, and it should not be used for treatment, screening, employment, academic or emergency decisions.

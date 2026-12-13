@@ -1,0 +1,111 @@
+---
+title: "SQL Business Analysis"
+slug: "sql-analysis"
+tagline: "Four PostgreSQL analyses and 80 business questions across e-commerce, retail, food delivery and book sales."
+problem: "Turn raw relational data into business answers using joins, CTEs, window functions and careful data cleaning, with the questions and findings documented."
+role: "Data cleaning, SQL analysis and reporting"
+timeframe: "2026"
+status: "source"
+category: "data-sql"
+tech:
+  - "PostgreSQL"
+  - "SQL"
+  - "Python"
+  - "pandas"
+  - "Jupyter"
+  - "pgAdmin"
+metrics:
+  - label: "Projects"
+    value: "4"
+    note: "Documented analyses"
+  - label: "Business queries"
+    value: "80"
+    note: "20 per project"
+  - label: "Domains"
+    value: "4"
+    note: "Commerce, retail, delivery, books"
+  - label: "Largest table"
+    value: "180K"
+    note: "Amazon order items"
+links:
+  code: "https://github.com/malikumair-ai/SQL_Data_Analysis_Projects"
+featured: false
+order: 6
+---
+
+## The work
+
+This repository collects four end-to-end SQL projects. Each one starts with a schema and raw data, asks 20 business questions and ends with documented findings. The questions move from filtering and aggregation to CTEs, window functions and self-joins.
+
+<ResultsTable
+  caption="The four analyses documented in the repository README."
+  columns={["Project", "Domain", "Scale", "Queries"]}
+  rows={[
+    ["Amazon E-commerce", "E-commerce", "10 tables, 60K orders", "20"],
+    ["SuperStore Orders", "Global retail", "51,290 order lines", "20"],
+    ["Zomato Delivery", "Food delivery", "10K orders, 5 tables", "20"],
+    ["Online Bookstore", "Book retail", "3 tables, 500 rows each", "20"]
+  ]}
+/>
+
+## What each project covers
+
+### Amazon e-commerce
+
+Ten connected tables covering customers, orders, products, sellers, payments, shipping, reviews and inventory. The analysis includes revenue trends, category profitability, seller performance, cancellation rate, courier timing and market-basket analysis.
+
+A few findings from the README:
+
+- 59.9% of orders were delivered, 10.1% returned and 4.86% cancelled.
+- Electronics contributed about 40% of delivered sales.
+- UPI was the most-used payment method at 32% of transactions.
+- About 93% of customers who ordered were repeat customers.
+- 4,374 of 8,000 inventory records were at or below their reorder level.
+
+### SuperStore orders
+
+A Python cleaning and EDA pass followed by 20 PostgreSQL questions. The cleaning step fixed 659 reused order IDs and reduced 21 columns to 18.
+
+- Sales were 12.64M with 1.47M profit, an 11.62% margin.
+- Sales rose about 90% from 2011 to 2014.
+- Technology earned the most profit; Furniture had the lowest margin.
+- Tables was the only loss-making sub-category.
+- Order lines discounted by more than 20% lost money on average.
+- November and December were the seasonal peak.
+
+### Zomato delivery
+
+Five tables and 20 advanced questions on customers, restaurants, orders and riders. The analysis covers churn, customer value, peak times, city revenue, restaurant rankings and rider efficiency.
+
+- Revenue was about 13.23M from 10,000 orders.
+- 97.5% of orders were completed.
+- The busiest slot was 14:00 to 16:00, and Sunday had the highest order volume.
+- Mumbai generated about 47% of 2023 revenue.
+- Average delivery time was about 40 minutes.
+
+### Online Bookstore
+
+A compact three-table database used to practise filtering, aggregation, joins and stock reconciliation.
+
+- Revenue was $75,628.66 from 500 orders.
+- 307 customers placed orders and 139 ordered more than once.
+- The catalogue held 25,056 units.
+- 30 titles were ordered beyond available stock, and 5 titles had zero stock.
+
+## What the work demonstrates
+
+- Writing readable SQL with `JOIN`, `GROUP BY`, `HAVING`, CTEs and subqueries.
+- Using window functions such as `RANK`, `LAG` and running totals.
+- Building self-joins for market-basket questions.
+- Cleaning data before analysis instead of ignoring duplicates and types.
+- Turning a query result into a finding and, where useful, a recommendation.
+- Documenting the question, the query and the interpretation together.
+
+## Notes and limitations
+
+- The README documents four analyses and 80 queries. The repository also contains two extra SQL folders, Apple retail sales and pizza sales, that are not part of the documented four-project scope. They are not counted here.
+- These are portfolio datasets, not production warehouses. Scale, data quality and freshness are limited.
+- The SuperStore cleaning is documented in a notebook, but the repository does not include an automated test suite for the SQL results.
+- The findings are descriptive. They show patterns in the supplied data, not causal claims about the businesses.
+
+The value of the repository is the repetition: four domains, the same discipline of defining a question, writing the query, checking the result and explaining what it means.
